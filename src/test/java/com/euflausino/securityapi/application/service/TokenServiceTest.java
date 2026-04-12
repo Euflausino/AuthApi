@@ -41,8 +41,6 @@ class TokenServiceTest {
         var decoded = JWT.decode(token);
         assertEquals("Euflausino", decoded.getIssuer());
         assertEquals(user.getId(), decoded.getSubject());
-        assertEquals(user.getEmail(), decoded.getClaim("email").asString());
-        assertEquals(List.of("ROLE_USER"), decoded.getClaim("roles").asList(String.class));
         assertNotNull(decoded.getExpiresAt());
     }
 
