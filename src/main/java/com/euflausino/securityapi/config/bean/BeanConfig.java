@@ -17,8 +17,8 @@ public class BeanConfig {
     }
 
     @Bean
-    public UserService userService(IFindUserDetailsOut findByEmailOut, ISaveUserOut saveUserOut, IGenerateTokenOut generateTokenOut, IAuthenticationTokenOut authenticationTokenOut, IEncondePasswordOut encondePasswordOut) {
-        return new UserService(findByEmailOut, saveUserOut, generateTokenOut, authenticationTokenOut,  encondePasswordOut);
+    public UserService userService(IFindUserDetailsOut findByEmailOut, ISaveUserOut saveUserOut, IGenerateTokenOut generateTokenOut, IAuthenticationTokenOut authenticationTokenOut, IEncondePasswordOut encondePasswordOut, IFindByIdOut iFindByIdOut) {
+        return new UserService(findByEmailOut, saveUserOut, generateTokenOut, authenticationTokenOut,  encondePasswordOut,  iFindByIdOut);
     }
 
     @Bean

@@ -2,10 +2,8 @@ package com.euflausino.securityapi.adapter.out.database;
 
 import com.euflausino.securityapi.adapter.out.database.mapper.UserMapperOut;
 import com.euflausino.securityapi.application.entity.User;
-import com.euflausino.securityapi.application.ports.out.IFindUserDetailsByEmailOut;
-import com.euflausino.securityapi.application.ports.out.IFindUserDetailsOut;
-import com.euflausino.securityapi.application.ports.out.IFindUserEntityByEmailOut;
-import com.euflausino.securityapi.application.ports.out.ISaveUserOut;
+import com.euflausino.securityapi.application.exceptions.UserNotFoundException;
+import com.euflausino.securityapi.application.ports.out.*;
 import jakarta.transaction.Transactional;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Repository;
@@ -13,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public class JpaImpl implements ISaveUserOut, IFindUserDetailsOut, IFindUserEntityByEmailOut, IFindUserDetailsByEmailOut {
+public class JpaImpl implements ISaveUserOut, IFindUserDetailsOut, IFindUserEntityByEmailOut, IFindUserDetailsByEmailOut, IFindByIdOut {
 
     private final UserJpaRepository userJpaRepository;
 
@@ -41,6 +39,12 @@ public class JpaImpl implements ISaveUserOut, IFindUserDetailsOut, IFindUserEnti
     @Override
     public Optional<UserDetails> findUserEntityByEmail(String email) {
         return userJpaRepository.searchUserDetailByEmail(email);
+    }
+
+    @Override
+    public Optional<User> findById(String id) {
+        Optional<UserEntity> jpaUser = userJpaRepository.findById(id);
+        return jpaUser.map(UserMapperOut::toEntity);
     }
 
 }

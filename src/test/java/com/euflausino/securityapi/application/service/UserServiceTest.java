@@ -2,6 +2,7 @@ package com.euflausino.securityapi.application.service;
 
 import com.euflausino.securityapi.application.entity.User;
 import com.euflausino.securityapi.application.exceptions.UserAlredyExistsException;
+import com.euflausino.securityapi.application.exceptions.UserNotFoundException;
 import com.euflausino.securityapi.application.ports.out.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,13 +38,16 @@ class UserServiceTest {
     @Mock
     private IEncondePasswordOut encondePasswordOut;
 
+    @Mock
+    private IFindByIdOut findByIdOut;
+
     private UserService userService;
 
     private User user;
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(findByEmailOut, saveUserOut, generateTokenOut, authenticationTokenOut, encondePasswordOut);
+        userService = new UserService(findByEmailOut, saveUserOut, generateTokenOut, authenticationTokenOut, encondePasswordOut, findByIdOut);
         user = new User("1", "email@example.com", "username", "password", List.of(), Instant.now());
     }
 
@@ -102,5 +106,28 @@ class UserServiceTest {
         // Assert
         assertEquals("registerToken", result);
         verify(generateTokenOut).generateToken(user);
+    }
+
+    @Test
+    void findUserById_ShouldReturnUserWhenFound() {
+        // Arrange
+        doReturn(Optional.of(user)).when(findByIdOut).findById("1");
+
+        // Act
+        User result = userService.findUserById("1");
+
+        // Assert
+        assertEquals(user, result);
+        verify(findByIdOut).findById("1");
+    }
+
+    @Test
+    void findUserById_ShouldThrowExceptionWhenUserNotFound() {
+        // Arrange
+        doReturn(Optional.empty()).when(findByIdOut).findById("1");
+
+        // Act & Assert
+        assertThrows(UserNotFoundException.class, () -> userService.findUserById("1"));
+        verify(findByIdOut).findById("1");
     }
 }

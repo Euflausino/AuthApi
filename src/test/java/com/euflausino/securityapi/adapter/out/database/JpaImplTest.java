@@ -113,4 +113,34 @@ class JpaImplTest {
         // Assert
         assertFalse(result.isPresent());
     }
+
+    @Test
+    void findById_ShouldReturnUserWhenFound() {
+        try (MockedStatic<UserMapperOut> mockedMapper = mockStatic(UserMapperOut.class)) {
+            // Arrange
+            String id = "1";
+            mockedMapper.when(() -> UserMapperOut.toEntity(userEntity)).thenReturn(savedUser);
+            when(userJpaRepository.findById(id)).thenReturn(Optional.of(userEntity));
+
+            // Act
+            Optional<User> result = jpaImpl.findById(id);
+
+            // Assert
+            assertTrue(result.isPresent());
+            assertEquals(savedUser, result.get());
+        }
+    }
+
+    @Test
+    void findById_ShouldReturnEmptyWhenNotFound() {
+        // Arrange
+        String id = "1";
+        when(userJpaRepository.findById(id)).thenReturn(Optional.empty());
+
+        // Act
+        Optional<User> result = jpaImpl.findById(id);
+
+        // Assert
+        assertFalse(result.isPresent());
+    }
 }
